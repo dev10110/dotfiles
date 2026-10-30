@@ -77,21 +77,19 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	callback = function(event)
 		local opts = { buffer = event.buf }
 
-		local tb = require("telescope.builtin")
-
 		-- Hover / signature
 		vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
 		vim.keymap.set("n", "gs", vim.lsp.buf.signature_help, opts)
 
-		-- Navigation (Telescope)
-		vim.keymap.set("n", "gd", tb.lsp_definitions, opts)
+		-- Navigation (Snacks picker)
+		vim.keymap.set("n", "gd", function() Snacks.picker.lsp_definitions() end, opts)
 		vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
-		vim.keymap.set("n", "gi", tb.lsp_implementations, opts)
-		vim.keymap.set("n", "go", tb.lsp_type_definitions, opts)
+		vim.keymap.set("n", "gi", function() Snacks.picker.lsp_implementations() end, opts)
+		vim.keymap.set("n", "go", function() Snacks.picker.lsp_type_definitions() end, opts)
 
 		-- References (force picker always)
 		vim.keymap.set("n", "gr", function()
-			tb.lsp_references({ jump_type = "never" })
+			Snacks.picker.lsp_references({ auto_confirm = false })
 		end, opts)
 
 		-- Refactoring
@@ -110,6 +108,10 @@ require("mason-lspconfig").setup({
 	handlers = {
 		function(server_name)
 			require("lspconfig")[server_name].setup({})
+		end,
+		-- clangd writes info logs to stderr, which nvim records in lsp.log as errors
+		clangd = function()
+			require("lspconfig").clangd.setup({ cmd = { "clangd", "--log=error" } })
 		end,
 	},
 })

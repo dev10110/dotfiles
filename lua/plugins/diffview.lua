@@ -23,6 +23,12 @@ return {
         view_leave = function()
           vim.o.diffopt = diffopt
         end,
+        -- start in the new side of the diff so ]c/[c work straight away (<Tab>/<S-Tab> switch files)
+        view_opened = function(view)
+          vim.schedule(function()
+            view.cur_layout:get_main_win():focus()
+          end)
+        end,
         diff_buf_win_enter = function(_, winid, ctx)
           local side = ctx.symbol == "a" and "Del" or "Add"
           vim.wo[winid].fillchars = "diff:╱"
@@ -39,6 +45,11 @@ return {
   end,
   keys = {
     { "<leader>gm", "<Cmd>DiffviewOpen origin/HEAD...HEAD --imply-local<CR>", desc = "Diff MR against remote default branch" },
+    {
+      "<leader>gc",
+      "<Cmd>DiffviewFileHistory --range=origin/HEAD...HEAD --right-only --no-merges --reverse<CR>",
+      desc = "Step through MR commits, oldest first",
+    },
     { "<leader>gh", "<Cmd>DiffviewFileHistory %<CR>", desc = "Git history of current file" },
     { "<leader>gq", "<Cmd>DiffviewClose<CR>", desc = "Close diffview" },
   },
