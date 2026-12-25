@@ -12,6 +12,7 @@ vim.opt.shiftwidth = 0 -- set to 0 to default to tabstop value
 
 -- install lazy
 require("config.lazy")
+require("config.keymaps")
 
 -- -- clang-format on save
 -- vim.api.nvim_create_autocmd("BufWritePre", {
