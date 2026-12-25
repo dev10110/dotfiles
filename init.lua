@@ -14,18 +14,6 @@ vim.opt.shiftwidth = 0 -- set to 0 to default to tabstop value
 require("config.lazy")
 require("config.keymaps")
 
--- -- clang-format on save
--- vim.api.nvim_create_autocmd("BufWritePre", {
---     pattern = {"*.c", "*.cpp", "*.h", "*.hpp"},
---     callback = function()
---         local bufname = vim.api.nvim_buf_get_name(0)
---         vim.fn.jobstart({"clang-format", "-i", bufname}, {
---             on_exit = function() vim.cmd("edit") end
---         })
---     end,
--- })
---
-
 -- strip trailing whitespaces
 vim.cmd([[
   " Function to strip trailing whitespace "
@@ -71,6 +59,3 @@ vim.api.nvim_create_autocmd("FileType", {
     end
   end,
 })
-
--- Convenient keymap to build and open errors
-vim.keymap.set('n', '<Leader>b', ':make | copen<CR>', { silent = true, desc = "Run CMake Build" })
