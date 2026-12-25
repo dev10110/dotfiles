@@ -1,6 +1,6 @@
 -- diffview: review a branch's changes against the remote default branch, like a GitLab MR
 return {
-  "sindrets/diffview.nvim",
+  "dlyongemallo/diffview-plus.nvim", -- maintained fork of sindrets/diffview.nvim (needed by gitlab.nvim)
   cmd = { "DiffviewOpen", "DiffviewFileHistory" },
   config = function()
     -- GitLab-style colours: old side red, new side green, changed words darker
@@ -19,9 +19,11 @@ return {
           diffopt = vim.o.diffopt
           vim.opt.diffopt:remove("inline:char")
           vim.opt.diffopt:append("inline:word")
+          require("config.mr_comments").attach()
         end,
         view_leave = function()
           vim.o.diffopt = diffopt
+          require("config.mr_comments").detach()
         end,
         -- start in the new side of the diff so ]c/[c work straight away (<Tab>/<S-Tab> switch files)
         view_opened = function(view)
@@ -29,7 +31,12 @@ return {
             view.cur_layout:get_main_win():focus()
           end)
         end,
-        diff_buf_win_enter = function(_, winid, ctx)
+        diff_buf_win_enter = function(bufnr, winid, ctx)
+          -- index buffers are writable and :w stages them; lock them so edits only land in the working tree
+          if vim.bo[bufnr].buftype == "acwrite" and vim.api.nvim_buf_get_name(bufnr):match("^diffview://") then
+            vim.bo[bufnr].modifiable = false
+          end
+          require("config.mr_comments").attach(bufnr)
           local side = ctx.symbol == "a" and "Del" or "Add"
           vim.wo[winid].fillchars = "diff:╱"
           vim.wo[winid].winhighlight = table.concat({
@@ -44,7 +51,10 @@ return {
     })
   end,
   keys = {
+    { "<leader>gv", "<Cmd>DiffviewOpen<CR>", desc = "Diff working tree (staged/unstaged split)" },
+    { "<leader>gV", "<Cmd>DiffviewOpen HEAD<CR>", desc = "Diff working tree vs HEAD (combined)" },
     { "<leader>gm", "<Cmd>DiffviewOpen origin/HEAD...HEAD --imply-local<CR>", desc = "Diff MR against remote default branch" },
+    { "<leader>gP", function() require("config.mr_comments").publish() end, desc = "Publish draft MR comments" },
     {
       "<leader>gc",
       "<Cmd>DiffviewFileHistory --range=origin/HEAD...HEAD --right-only --no-merges --reverse<CR>",
