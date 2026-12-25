@@ -59,7 +59,7 @@ vim.api.nvim_create_autocmd("FileType", {
   callback = function()
     -- Checks if a CMakeLists.txt file exists in the root directory
     if vim.fn.filereadable("CMakeLists.txt") == 1 then
-      vim.opt_local.makeprg = "cmake --build build"
+      vim.opt_local.makeprg = "nice -n 10 cmake --build build -- -j4" -- unlimited jobs run this machine out of memory
 
       -- Clear any old directory hooks since we no longer 'cd'
       -- vim.opt_local.errorformat:prepend("%D")
