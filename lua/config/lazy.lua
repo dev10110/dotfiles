@@ -38,11 +38,11 @@ require("lazy").setup("plugins", {
 -- This will avoid an annoying layout shift in the screen
 vim.opt.signcolumn = "yes"
 
--- Add cmp_nvim_lsp capabilities settings to lspconfig
+-- Add blink.cmp capabilities settings to lspconfig
 -- This should be executed before you configure any language server
 local lspconfig_defaults = require("lspconfig").util.default_config
 lspconfig_defaults.capabilities =
-	vim.tbl_deep_extend("force", lspconfig_defaults.capabilities, require("cmp_nvim_lsp").default_capabilities())
+	require("blink.cmp").get_lsp_capabilities(lspconfig_defaults.capabilities)
 
 -- -- This is where you enable features that only work
 -- -- if there is a language server active in the file
@@ -112,38 +112,6 @@ require("mason-lspconfig").setup({
 		-- clangd writes info logs to stderr, which nvim records in lsp.log as errors
 		clangd = function()
 			require("lspconfig").clangd.setup({ cmd = { "clangd", "--log=error" } })
-		end,
-	},
-})
-
--- auto completion
-local cmp = require("cmp")
-cmp.setup({
-	sources = {
-		{ name = "nvim_lsp" },
-	},
-	preselect = "item",
-	completion = {
-		completeopt = "menu,menuone,noinsert",
-	},
-	mapping = cmp.mapping.preset.insert({
-		-- Navigate between completion items
-		["<C-p>"] = cmp.mapping.select_prev_item({ behavior = "select" }),
-		["<C-n>"] = cmp.mapping.select_next_item({ behavior = "select" }),
-
-		-- `Enter` key to confirm completion
-		["<CR>"] = cmp.mapping.confirm({ select = false }),
-
-		-- Ctrl+Space to trigger completion menu
-		["<C-Space>"] = cmp.mapping.complete(),
-
-		-- Scroll up and down in the completion documentation
-		["<C-u>"] = cmp.mapping.scroll_docs(-4),
-		["<C-d>"] = cmp.mapping.scroll_docs(4),
-	}),
-	snippet = {
-		expand = function(args)
-			vim.snippet.expand(args.body)
 		end,
 	},
 })
