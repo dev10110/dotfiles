@@ -1,7 +1,8 @@
 -- snacks.nvim picker: fuzzy finding, LSP navigation and git review pickers (replaces telescope)
 -- Git pickers diff against the gitsigns base, so <leader>gB (fork point) scopes them to the branch.
 local function gitsigns_base()
-  return require("gitsigns.config").config.base
+  local base = require("config.gitsigns_base")
+  return base.get(base.root())
 end
 
 -- Live-search the text of every hunk in the current diff, then jump to the match
@@ -69,7 +70,7 @@ return {
             -- Make gitsigns (and the git pickers) diff against the selected commit
             gitsigns_base = function(picker, item)
               picker:close()
-              require("gitsigns").change_base(item.commit, true)
+              require("config.gitsigns_base").set(item.cwd, item.commit)
               vim.notify("gitsigns base = " .. item.commit)
             end,
           },

@@ -3,19 +3,82 @@ local function git(args, cwd)
   return vim.system(vim.list_extend({ "git" }, args), { text = true, cwd = cwd }):wait()
 end
 
+local function base()
+  return require("config.gitsigns_base")
+end
+
 -- Set the base to merge-base(HEAD, branch) so only this branch's own changes show up
 local function base_at_fork_point(branch)
-  local cwd = vim.fn.expand("%:p:h")
-  cwd = vim.fn.isdirectory(cwd) == 1 and cwd or vim.uv.cwd()
+  local root = base().root()
+  if not root then
+    return vim.notify("gitsigns base: not in a git repository", vim.log.levels.ERROR)
+  end
   branch = (branch and branch ~= "") and branch or "origin/HEAD"
-  local out = git({ "merge-base", "HEAD", branch }, cwd)
+  local out = git({ "merge-base", "HEAD", branch }, root)
   if out.code ~= 0 then
-    vim.notify("gitsigns base: " .. vim.trim(out.stderr), vim.log.levels.ERROR)
-    return
+    return vim.notify("gitsigns base: " .. vim.trim(out.stderr), vim.log.levels.ERROR)
   end
   local sha = vim.trim(out.stdout)
-  require("gitsigns").change_base(sha, true)
+  base().set(root, sha)
   vim.notify(("gitsigns base = %s (fork point from %s)"):format(sha:sub(1, 9), branch))
+end
+
+local function pick_any_branch(root)
+  Snacks.picker.git_branches({
+    cwd = root,
+    all = true,
+    title = "Gitsigns base: all branches",
+    confirm = function(picker, item)
+      picker:close()
+      if item and item.branch then base_at_fork_point(item.branch) end
+    end,
+  })
+end
+
+-- Pick what this branch is stacked on: the default branch, or any branch between it and HEAD
+local function pick_base()
+  local root = base().root()
+  if not root then
+    return vim.notify("gitsigns base: not in a git repository", vim.log.levels.ERROR)
+  end
+  local fork = git({ "merge-base", "HEAD", "origin/HEAD" }, root)
+  if fork.code ~= 0 then return pick_any_branch(root) end
+  local sha = vim.trim(fork.stdout)
+
+  local items = { { text = "origin/HEAD", branch = "origin/HEAD", sha = sha:sub(1, 9), note = "default branch" } }
+  local log = git({
+    "log", "--topo-order", "--format=%h%x09%D", "--decorate-refs=refs/heads", "--decorate-refs=refs/remotes",
+    "--decorate-refs-exclude=refs/remotes/*/HEAD", sha .. "..HEAD~",
+  }, root)
+  for i, line in ipairs(vim.split(log.stdout or "", "\n", { trimempty = true })) do
+    local commit, refs = line:match("^(%S+)\t(.*)$")
+    for ref in (refs or ""):gmatch("[^, ]+") do
+      items[#items + 1] = { text = ref, branch = ref, sha = commit, note = i .. " commits back" }
+    end
+  end
+
+  Snacks.picker({
+    title = "Gitsigns base (<C-a> all branches)",
+    items = items,
+    layout = { preset = "select" },
+    format = function(item)
+      return {
+        { item.sha, "SnacksPickerGitCommit" }, { " " },
+        { item.branch, "SnacksPickerGitBranch" }, { "  " .. item.note, "Comment" },
+      }
+    end,
+    win = { input = { keys = { ["<C-a>"] = { "all_branches", mode = { "i", "n" } } } } },
+    actions = {
+      all_branches = function(picker)
+        picker:close()
+        vim.schedule(function() pick_any_branch(root) end)
+      end,
+    },
+    confirm = function(picker, item)
+      picker:close()
+      if item then base_at_fork_point(item.branch) end
+    end,
+  })
 end
 
 return {
@@ -23,8 +86,10 @@ return {
   event = { "BufReadPre", "BufNewFile" },
   cmd = "Gitsigns",
   keys = {
-    { "<leader>gB", function() base_at_fork_point() end, desc = "Gitsigns base at branch fork point" },
-    { "<leader>gb", "<Cmd>Gitsigns reset_base true<CR>", desc = "Reset gitsigns base" },
+    { "<leader>gB", pick_base, desc = "Pick gitsigns base (branch fork point)" },
+    { "<leader>gb", function() base().reset_all() end, desc = "Reset gitsigns base" },
+    { "<leader>gr", function() require("config.review").pick() end, desc = "Review branch commit by commit" },
+    { "<leader>gR", function() require("config.review").finish() end, desc = "End commit review, back to branch" },
   },
   init = function()
     vim.api.nvim_create_user_command("GitsignsForkPoint", function(cmd)
@@ -34,6 +99,7 @@ return {
   opts = {
     on_attach = function(buf)
       local gs = require("gitsigns")
+      base().on_attach(buf)
       local function map(mode, lhs, rhs, desc)
         vim.keymap.set(mode, lhs, rhs, { buffer = buf, desc = desc })
       end
