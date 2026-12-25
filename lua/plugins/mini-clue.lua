@@ -16,6 +16,7 @@ return {
         { mode = "n", keys = "[" },
         { mode = "n", keys = "]" },
         { mode = "n", keys = "<C-w>" },
+        { mode = "n", keys = "s" },
         { mode = "i", keys = "<C-x>" },
         -- marks and registers
         { mode = "n", keys = "'" },
@@ -37,9 +38,11 @@ return {
         { mode = "n", keys = "]c", desc = "Next diff change" },
         { mode = "n", keys = "[c", desc = "Prev diff change" },
         { mode = "n", keys = "<Leader>c", desc = "+Copy path" },
+        { mode = "n", keys = "<Leader>d", desc = "+Debug" },
         { mode = "n", keys = "<Leader>f", desc = "+Files" },
         { mode = "n", keys = "<Leader>g", desc = "+Git" },
         { mode = "n", keys = "<Leader>h", desc = "+Hunks" },
+        { mode = "n", keys = "<Leader>o", desc = "+Build tasks" },
         { mode = "n", keys = "<Leader>s", desc = "+Search" },
       },
     })
