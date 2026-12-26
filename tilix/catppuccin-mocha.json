@@ -1,0 +1,20 @@
+{
+  "name": "Catppuccin Mocha",
+  "comment": "Matches the nvim theme",
+  "use-theme-colors": false,
+  "foreground-color": "#cdd6f4",
+  "background-color": "#1e1e2e",
+  "use-badge-color": true,
+  "badge-color": "#cba6f7",
+  "use-bold-color": false,
+  "use-cursor-color": true,
+  "cursor-foreground-color": "#1e1e2e",
+  "cursor-background-color": "#f5e0dc",
+  "use-highlight-color": true,
+  "highlight-foreground-color": "#cdd6f4",
+  "highlight-background-color": "#585b70",
+  "palette": [
+    "#45475a", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#bac2de",
+    "#585b70", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#a6adc8"
+  ]
+}

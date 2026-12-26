@@ -1,0 +1,20 @@
+# Tilix profile: catppuccin-mocha colours, MesloLGS Nerd Font (distinct n/η, v/ν, x/χ)
+# Restore: dconf load /com/gexperts/Tilix/profiles/$(gsettings get com.gexperts.Tilix.ProfilesList default | tr -d "'")/ < tilix/profile.dconf
+[/]
+background-color='#1e1e2e'
+badge-color='#cba6f7'
+badge-color-set=true
+badge-text=''
+bold-color-set=false
+cursor-background-color='#f5e0dc'
+cursor-colors-set=true
+cursor-foreground-color='#1e1e2e'
+font='MesloLGS Nerd Font 11'
+foreground-color='#cdd6f4'
+highlight-background-color='#585b70'
+highlight-colors-set=true
+highlight-foreground-color='#cdd6f4'
+palette=['#45475a', '#f38ba8', '#a6e3a1', '#f9e2af', '#89b4fa', '#f5c2e7', '#94e2d5', '#bac2de', '#585b70', '#f38ba8', '#a6e3a1', '#f9e2af', '#89b4fa', '#f5c2e7', '#94e2d5', '#a6adc8']
+use-system-font=false
+use-theme-colors=false
+visible-name='Default'
