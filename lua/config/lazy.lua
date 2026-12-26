@@ -72,6 +72,12 @@ lspconfig_defaults.capabilities =
 -- 	end,
 -- })
 
+-- Drop Neovim's default gr* LSP maps so `gr` isn't a prefix (mini.clue would wait on it)
+for _, lhs in ipairs({ "grr", "gra", "grn", "gri", "grt", "grx" }) do
+	pcall(vim.keymap.del, "n", lhs)
+end
+pcall(vim.keymap.del, "x", "gra")
+
 vim.api.nvim_create_autocmd("LspAttach", {
 	desc = "LSP actions",
 	callback = function(event)
