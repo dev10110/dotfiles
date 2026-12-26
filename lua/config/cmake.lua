@@ -1,6 +1,5 @@
 -- Build, run and debug targets of the CMake + Ninja tree in build/, whatever it was last configured with
 local M = {}
-local JOBS = 4 -- unlimited jobs run this machine out of memory
 
 -- Project root: the cwd, or else the nearest parent of the current file, with a configured build/
 local function project_root()
@@ -14,7 +13,6 @@ end
 local function build_task(root, target)
   local cmd = { "cmake", "--build", "build" }
   if target then vim.list_extend(cmd, { "--target", target }) end
-  vim.list_extend(cmd, { "--", "-j" .. JOBS })
   return {
     name = "Build " .. (target or "all"),
     cmd = cmd,
