@@ -101,6 +101,19 @@ function M.debug_target()
   end)
 end
 
+-- Status line text for the running build, e.g. "Build all 123/4567"
+function M.progress()
+  if not package.loaded.overseer then return "" end -- don't load it just for the status line
+  for _, task in ipairs(require("overseer").list_tasks({ status = "RUNNING", include_ephemeral = true })) do
+    local buf = task:get_bufnr()
+    if vim.startswith(task.name, "Build ") and buf and vim.api.nvim_buf_is_valid(buf) then
+      local output = table.concat(vim.api.nvim_buf_get_lines(buf, -100, -1, false), "\n")
+      return task.name .. " " .. (output:match(".*%[(%d+/%d+)%]") or "...")
+    end
+  end
+  return ""
+end
+
 -- Run an overseer action on the most recent task
 function M.last_task(action)
   local overseer = require("overseer")
