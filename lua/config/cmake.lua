@@ -22,6 +22,7 @@ local function build_task(root, target)
     components = {
       "default",
       "unique",
+      "build_window",
       {
         "on_output_quickfix",
         open_on_exit = "failure",
